@@ -2,6 +2,10 @@
 
 A translucent layout for the [Herdr](https://herdr.dev) app, with a custom icon and color for each host.
 
+<img src="preview.png" alt="Herdr Glass with sample hosts and the host icon and color picker open" width="640">
+
+To build it from scratch or adapt it, see [RECIPE.md](RECIPE.md).
+
 - `layouts/glass.json`: blurred, tinted window with translucent terminals. Cloned from Herdr's `main` layout.
 - `mods/glass-side/`: the sidebar. Cloned from Herdr's `sheet-side` mod (0.1.21), plus the host icon and color picker.
 
