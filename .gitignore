@@ -1,0 +1,4 @@
+.DS_Store
+# Written by Herdr on every start
+*.d.ts
+*.error
