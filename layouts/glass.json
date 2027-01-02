@@ -399,7 +399,7 @@
           "id": "tabs",
           "type": "block",
           "content": {
-            "mod": "sheet-tabs"
+            "mod": "glass-tabs"
           },
           "size": {
             "px": 46
@@ -479,6 +479,13 @@
                             "props": {
                               "bare": true
                             }
+                          }
+                        },
+                        {
+                          "id": "memory",
+                          "type": "block",
+                          "content": {
+                            "mod": "glass-memory"
                           }
                         }
                       ],

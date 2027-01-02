@@ -11,9 +11,9 @@ The preview shows sample spaces and hosts, placed over a sample background.
 - **Window:** no native title bar, background blur on, one tint of the theme's `chrome` color over the desktop.
 - **Sidebar, left, 268px:** a top strip with the sidebar button, search, Spaces grouped by host, Agents, and a 32px footer with the current host and Settings. It folds to a rail or hides.
 - **Host headers:** 26px rows with a 13px icon, the host name, a new-space button, a connection dot and a fold arrow. Only the icon takes the chosen color.
-- **Tabs, top, 46px:** tabs on the left, Files and Changes on the right.
+- **Tabs, top, 46px:** tabs on the left, Files, Changes and Memory on the right.
 - **Panes:** 32px headers, a thin `border` line, and an accent border on the focused pane when there is more than one.
-- **Side panel, 368px, hidden at first:** Files or Changes.
+- **Side panel, 368px, hidden at first:** Files, Changes or Memory (Engram memories: a searchable list above the chosen memory).
 
 ## How it behaves
 
@@ -31,9 +31,11 @@ The preview shows sample spaces and hosts, placed over a sample background.
   - `hosts.js`: the icon list, and reading and saving each host's look.
   - `HostMenu` in `menus.js`: the popup, opened with props `{ menu: "host", machine }`.
   - `hosts/*.svg`: 14 one-color, 24 x 24 outline icons.
-- **Shipped mods it needs:** `sheet-tabs`, `sheet-pane`, `files` and `changes` in the layout, plus `agents`, `machine-add`, `worktree` and the icons in `workspace-chrome` from the sidebar.
+- **`mods/glass-tabs`:** a clone of `sheet-tabs` (0.1.21), whose panel buttons are fixed, with a Memory button.
+- **`mods/glass-memory`:** the Memory panel. `engram.js` reads Engram's HTTP API and splits a memory into its What/Why/Where/Learned sections.
+- **Shipped mods it needs:** `sheet-pane`, `files` and `changes` in the layout, plus `agents`, `machine-add`, `worktree` and the icons in `workspace-chrome` from the sidebar.
 - **Saved state:** shared `"host.looks"`, an object keyed by host name (`""` is this computer) with `icon` and `color`. Colors are theme color names such as `ansi4`.
-- **Programs it runs:** `git`, for branches and worktrees, and `hc`, to list and reconnect hosts and label agents. On a space on another host, `git` runs on that host. The mod makes no web requests of its own.
+- **Programs it runs:** `git`, for branches and worktrees, and `hc`, to list and reconnect hosts and label agents. On a space on another host, `git` runs on that host. The sidebar makes no web requests of its own. The Memory panel calls Engram on `127.0.0.1:7437`, and runs `engram run -d` only from its Start button.
 
 ## Watch out
 
@@ -44,7 +46,7 @@ The preview shows sample spaces and hosts, placed over a sample background.
 - Keep host looks in shared state, not `localStorage`: the sidebar parts and the popup have different props, so they don't share `localStorage`.
 - Looks are saved by host name. Renaming a host resets its look.
 - Host headers only appear once there is a host besides this computer.
-- As a clone, `glass-side` doesn't get Herdr's updates to `sheet-side`.
+- As a clone, `glass-side` doesn't get Herdr's updates to `sheet-side`, nor `glass-tabs` those to `sheet-tabs`.
 - `herdr-app shot` saves a translucent image. Put it over a dark background, or it looks gray on a white page.
 - Built on macOS. The theme tint was tried on Windows only. Both in dark mode.
 
