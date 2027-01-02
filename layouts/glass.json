@@ -487,6 +487,13 @@
                           "content": {
                             "mod": "glass-memory"
                           }
+                        },
+                        {
+                          "id": "tickets",
+                          "type": "block",
+                          "content": {
+                            "mod": "glass-tickets"
+                          }
                         }
                       ],
                       "active": "files"
