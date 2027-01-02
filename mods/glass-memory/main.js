@@ -4,6 +4,7 @@ import { exec, focused, layout, panes, run, spaces, theme, window } from "herdr"
 import { LIMIT, Offline, projectOf, projects, recent, search, sections, when } from "./engram.js";
 
 const POLL = 15000;
+const TIMEOUT = 8000;
 const TYPE_COLORS = {
   architecture: "ansi4", decision: "ansi5", bugfix: "ansi1", discovery: "ansi6", learning: "ansi6",
   pattern: "ansi2", config: "ansi3", preference: "ansi3", session_summary: "ansi2",
@@ -34,6 +35,7 @@ export default class Memory extends View {
     this.query = "";
     this.picking = null;  // the project list while choosing
     this.error = null;
+    this.startError = null; // kept until Engram answers
     this.visit = 0;
     this.input = InputState.new({ placeholder: "Search memory (Enter)" });
     this.input.on("submit", (_e, cx) => this.find(this.input.value().trim(), cx));
@@ -61,23 +63,40 @@ export default class Memory extends View {
 
   load(cx) {
     const visit = ++this.visit, context = this.key();
-    if (context !== this.context) { this.items = []; this.open = null; }
+    if (context !== this.context) Object.assign(this, { items: [], open: null, project: this.picked });
+    const request = JSON.stringify([context, this.query]);
     this.context = context;
     this.loading = true;
     cx.spawn(async cx => {
       let next;
       try {
-        next = await this.read();
+        next = await this.within(cx, this.read());
       } catch (error) {
-        next = { items: [], error: error.message, offline: error instanceof Offline };
+        if (visit !== this.visit) return;
+        this.loading = false;
+        this.fail(error);
+        // A failed refresh keeps what's being read; results for another request would mislead.
+        if (this.loaded !== request) { this.items = []; this.open = null; }
+        cx.notify();
+        return;
       }
       if (visit !== this.visit) return;
       this.loading = false;
-      Object.assign(this, { error: null, offline: false }, next);
+      this.loaded = request;
+      Object.assign(this, { error: null, offline: false, startError: null }, next);
       const open = this.items.find(m => m.id === this.open?.id);
       this.open = open ?? (next.error ? null : this.items[0] ?? null);
       cx.notify();
     });
+  }
+
+  // fetch has no timeout of its own.
+  within(cx, work) {
+    return Promise.race([work, cx.sleep(TIMEOUT).then(() => { throw new Error("Engram isn't answering"); })]);
+  }
+
+  fail(error) {
+    Object.assign(this, { error: error.message, offline: error instanceof Offline });
   }
 
   async read() {
@@ -93,8 +112,8 @@ export default class Memory extends View {
   choose(cx) {
     if (this.picking) { this.picking = null; cx.notify(); return; }
     cx.spawn(async cx => {
-      try { this.picking = (await projects()).sort((a, b) => b.observation_count - a.observation_count); }
-      catch (error) { Object.assign(this, { error: error.message, offline: error instanceof Offline }); }
+      try { this.picking = (await this.within(cx, projects())).sort((a, b) => b.observation_count - a.observation_count); }
+      catch (error) { this.fail(error); }
       cx.notify();
     });
   }
@@ -106,6 +125,7 @@ export default class Memory extends View {
 
   start(cx) {
     this.loading = true;
+    this.startError = null;
     cx.notify();
     cx.spawn(async cx => {
       let failed = null;
@@ -113,7 +133,7 @@ export default class Memory extends View {
         const result = await exec("engram", ["run", "-d"], { timeout: 15000 });
         if (result.code !== 0) failed = result.stderr.trim().split("\n").at(-1) || "Engram didn't start";
       } catch { failed = "The engram command isn't installed or isn't on PATH"; }
-      if (failed) { this.loading = false; this.error = failed; cx.notify(); return; }
+      if (failed) { this.loading = false; this.startError = failed; cx.notify(); return; }
       this.load(cx);
     });
   }
@@ -134,7 +154,7 @@ export default class Memory extends View {
     return h_flex().h(40).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
       .child(glyph(mod("brain"), 15).text_color(t.muted))
       .child(div().flex_none().text_size(14).font_semibold().child("Memory"))
-      .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.dim).child(`Engram · ${this.all ? "all projects" : this.project ?? "no project"}`))
+      .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.dim).child(`Engram · ${this.all ? "all projects" : this.project ?? (this.loading ? "…" : "no project")}`))
       .child(this.button(t, "memory-project", "Choose project", cx => this.choose(cx), glyph(shipped("folder"), 14), glyph(shipped("chevron-down"), 12)))
       .child(this.button(t, "memory-close", "Close panel", () => run("layout.hide", { id: "panel" }), glyph(shipped("x"), 14)));
   }
@@ -182,7 +202,7 @@ export default class Memory extends View {
   }
 
   notice(t) {
-    const text = this.error ?? (this.loading ? "Loading memories…" : this.query ? `Nothing found for "${this.query}"` : "No memories yet");
+    const text = this.startError ?? this.error ?? (this.loading ? "Loading memories…" : this.query ? `Nothing found for "${this.query}"` : "No memories yet");
     return v_flex().p(8).gap(10).items_start().text_size(12).text_color(t.dim).child(text)
       .when(Boolean(this.offline) && !this.loading, el => el.child(div().id("memory-start").px(10).py(5).rounded(7).bg(t.raised).text_color(t.foreground)
         .cursor_pointer().hover(s => s.bg(t.hover)).on_click((_e, cx) => this.start(cx)).child("Start Engram")));
@@ -199,7 +219,8 @@ export default class Memory extends View {
         .child(this.chip(t, `${m.revision_count} ${m.revision_count === 1 ? "revision" : "revisions"}`)))
       .child(v_flex().flex_none().p(14).gap(14).rounded(10).border_1().border_color(t.border).bg(t.raised.slice(0, 7) + "66").text_size(12.5).line_height("20px")
         .children(sections(m.content).map((s, i) => v_flex().gap(5).items_start()
-          .when(Boolean(s.label), el => el.child(this.chip(t, s.label ?? "", SECTION_COLORS[s.label?.toLowerCase()])))
+          .when(Boolean(s.label), el => el.child(s.label.length <= 32 ? this.chip(t, s.label, SECTION_COLORS[s.label.toLowerCase()])
+            : div().w_full().min_w(0).font_semibold().child(s.label)))
           .when(Boolean(s.text), el => el.child(div().w_full().min_w(0).child(body(i, s.text)))))));
   }
 
@@ -208,6 +229,8 @@ export default class Memory extends View {
     const t = theme(), list = this.picking ? this.projectRows(t) : this.items.map(m => this.row(t, m));
     return v_flex().id("memory").size_full().min_h(0).overflow_hidden().text_color(t.foreground)
       .child(this.header(t)).child(this.tools(t))
+      .when(Boolean(this.error) && list.length > 0, el => el.child(div().flex_none().px(14).py(6).border_b(1).border_color(t.border)
+        .text_size(12).text_color(t.blocked).child(this.error ?? "")))
       .child(v_flex().id(this.picking ? "memory-projects" : "memory-list").flex_1().min_h(0).p(8).gap(2).overflow_y_scrollbar()
         .children(list).when(!list.length, el => el.child(this.notice(t)))
         .when(!this.picking && this.items.length >= LIMIT, el => el.child(div().px(10).py(6).text_size(11).text_color(t.dim).child(`Showing ${LIMIT}. Search to find others.`))))

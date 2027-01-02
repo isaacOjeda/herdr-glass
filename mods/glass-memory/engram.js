@@ -28,11 +28,11 @@ export const recent = async project => await get("/observations/recent", { limit
 export const search = async (q, project) => await get("/search", { q, limit: LIMIT, ...scope(project) }) ?? [];
 export const projects = async () => (await get("/projects")).projects ?? [];
 /** The project Engram gives a folder, or null when it can't tell. */
-export const projectOf = async cwd => (await get("/project/current", { cwd })).project || null;
+export const projectOf = async cwd => (await get("/project/current", { cwd }))?.project || null;
 
 const NAMED = "What|Why|Where|Learned|Goal|Instructions|Discoveries|Accomplished|Next Steps|Relevant Files";
 // "**What**: text", "**What:** text", "What: text" and "## Goal".
-const HEADING = new RegExp(`^(?:\\*\\*([^*\\n:]{1,40}):?\\*\\*:?|(${NAMED}):|#{1,4}\\s+(.{1,60}))[ \\t]*(.*)$`);
+const HEADING = new RegExp(`^(?:\\*\\*([^*\\n:]{1,40}):?\\*\\*:?|(${NAMED}):|#{1,4}\\s+(.+))[ \\t]*(.*)$`);
 
 /** Splits a memory into `{ label, text }`; text before the first heading has a null label. */
 export function sections(content) {
