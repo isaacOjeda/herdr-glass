@@ -8,6 +8,7 @@ To build it from scratch or adapt it, see [RECIPE.md](RECIPE.md).
 
 - `layouts/glass.json`: blurred, tinted window with translucent terminals. Cloned from Herdr's `main` layout.
 - `mods/glass-side/`: the sidebar. Cloned from Herdr's `sheet-side` mod (0.1.21), plus the host icon and color picker.
+- `themes/kanagawa.json`: optional dark theme with the Kanagawa Wave colors.
 
 The layout also uses mods that ship with Herdr: `sheet-tabs`, `sheet-pane`, `files` and `changes`.
 
@@ -21,6 +22,14 @@ cp layouts/glass.json ~/.config/herdr-app/layouts/
 cp -R mods/glass-side/. ~/.config/herdr-app/mods/glass-side/
 herdr-app check ~/.config/herdr-app/mods/glass-side
 herdr-app do layout.switch '{"name":"glass"}'
+```
+
+To use the Kanagawa theme too:
+
+```sh
+mkdir -p ~/.config/herdr-app/themes
+cp themes/kanagawa.json ~/.config/herdr-app/themes/
+herdr-app do app.theme --name kanagawa
 ```
 
 ## Settings
@@ -47,4 +56,4 @@ To add an icon, put a one-color SVG in `mods/glass-side/hosts/` and list it in `
 
 ## Credits
 
-The layout and sidebar are based on the ones that ship with Herdr.
+The layout and sidebar are based on the ones that ship with Herdr. The Kanagawa colors come from [kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim).
