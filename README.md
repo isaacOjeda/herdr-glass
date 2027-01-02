@@ -2,7 +2,7 @@
 
 A translucent layout for the [Herdr](https://herdr.dev) app, with a custom icon and color for each host.
 
-<img src="preview.png" alt="Herdr Glass with sample hosts and the host icon and color picker open" width="640">
+<img src="preview.png" alt="Herdr Glass with sample hosts and the Tickets panel open" width="800">
 
 To build it from scratch or adapt it, see [RECIPE.md](RECIPE.md).
 

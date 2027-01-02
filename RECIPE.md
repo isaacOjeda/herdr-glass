@@ -4,7 +4,7 @@ A dark, translucent Herdr window. The blurred desktop shows through one tint tak
 
 ![Herdr Glass](preview.png)
 
-The preview shows sample spaces and hosts, placed over a sample background.
+The preview shows sample spaces, hosts and tickets, placed over a sample background.
 
 ## What you see
 
