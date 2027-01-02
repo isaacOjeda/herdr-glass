@@ -33,6 +33,12 @@ Choose these in Settings > Look. The values I use:
 | Terminal transparency | High |
 | Pane gaps | Off |
 
+## Theme colors
+
+The glass takes its tint from the current theme, so any theme works. Herdr layouts can't apply transparency to a theme color, so `mods/glass-side/tint.js` writes the theme's colors into the installed `~/.config/herdr-app/layouts/glass.json` when the theme changes. The black tints in this repository's `layouts/glass.json` are placeholders.
+
+If you copy the layout under another name, change the file name in `tint.js` too.
+
 ## Host icons and colors
 
 Right-click a host in the sidebar to pick its icon and color. Choices are saved by host name on your computer, not in this repository.

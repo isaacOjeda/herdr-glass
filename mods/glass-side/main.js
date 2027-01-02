@@ -6,6 +6,7 @@ import { hostIcon } from "./hosts.js";
 import { HostMenu, SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
+import { syncTint } from "./tint.js";
 
 export default class SheetSide extends View {
   init(_props, cx) {
@@ -154,7 +155,7 @@ export default class SheetSide extends View {
     const node = findNode(root, SIDEBAR.id);
     const width = node?.size?.px ?? DEFAULT_SIDEBAR_WIDTH;
     const narrow = !expanded(width);
-    if (this.part === "top") rememberWidth(root, node);
+    if (this.part === "top") { rememberWidth(root, node); syncTint(t); }
     switch (this.part) {
       case "top": return this.top(t, narrow, window()?.platform === "macos", width);
       case "foot": return this.footer(t, narrow);

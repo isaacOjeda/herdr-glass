@@ -1,6 +1,6 @@
 # Herdr Glass
 
-A dark, translucent Herdr window. The blurred desktop shows through one navy tint, and terminals sit on the same glass instead of on solid panels. Every host in the sidebar can have its own icon and color, picked with a right-click.
+A dark, translucent Herdr window. The blurred desktop shows through one tint taken from the current theme, and terminals sit on the same glass instead of on solid panels. Every host in the sidebar can have its own icon and color, picked with a right-click.
 
 ![Herdr Glass](preview.png)
 
@@ -8,11 +8,11 @@ The preview shows sample spaces and hosts, placed over a sample background.
 
 ## What you see
 
-- **Window:** no native title bar, background blur on, one navy tint (`#0b1024`) over the desktop.
+- **Window:** no native title bar, background blur on, one tint of the theme's `chrome` color over the desktop.
 - **Sidebar, left, 268px:** a top strip with the sidebar button, search, Spaces grouped by host, Agents, and a 32px footer with the current host and Settings. It folds to a rail or hides.
 - **Host headers:** 26px rows with a 13px icon, the host name, a new-space button, a connection dot and a fold arrow. Only the icon takes the chosen color.
 - **Tabs, top, 46px:** tabs on the left, Files and Changes on the right.
-- **Panes:** 32px headers, a thin `#ffffff14` border, and an accent border on the focused pane when there is more than one.
+- **Panes:** 32px headers, a thin `border` line, and an accent border on the focused pane when there is more than one.
 - **Side panel, 368px, hidden at first:** Files or Changes.
 
 ## How it behaves
@@ -27,6 +27,7 @@ The preview shows sample spaces and hosts, placed over a sample background.
 
 - **`layouts/glass.json`:** a clone of Herdr's `main` layout (0.1.21) with `window_blur`, translucent `colors` and the Glass and Terminal transparency options. The root is a row: a sidebar column, then a work column with the tabs above the active tab and the side panel.
 - **`mods/glass-side`:** a clone of Herdr's `sheet-side` mod (0.1.21). The layout uses it four times, with the `part` prop set to `top`, `spaces`, `agents` and `foot`.
+  - `tint.js`: when the theme changes, writes its `chrome` into the Glass option's root backgrounds and its `surface` into `colors.background`, keeping each alpha. Layouts only take alpha on fixed hex colors.
   - `hosts.js`: the icon list, and reading and saving each host's look.
   - `HostMenu` in `menus.js`: the popup, opened with props `{ menu: "host", machine }`.
   - `hosts/*.svg`: 14 one-color, 24 x 24 outline icons.
@@ -36,18 +37,22 @@ The preview shows sample spaces and hosts, placed over a sample background.
 
 ## Watch out
 
+- Keep alpha on the layout's `colors.background`. With an opaque one, Herdr makes the whole window opaque.
+- Don't override `chrome` in the layout: `tint.js` reads the theme's own value from it. Read `surface`, not `background`, which is overridden.
+- `tint.js` writes to `layouts/glass.json` by name, so a renamed layout needs that path changed.
 - Only the root background and `terminal_opacity` should tint. Keep `sheet`, `main` and the pane background at `#00000000`: stacked translucent layers make terminals look opaque.
 - Keep host looks in shared state, not `localStorage`: the sidebar parts and the popup have different props, so they don't share `localStorage`.
 - Looks are saved by host name. Renaming a host resets its look.
 - Host headers only appear once there is a host besides this computer.
 - As a clone, `glass-side` doesn't get Herdr's updates to `sheet-side`.
 - `herdr-app shot` saves a translucent image. Put it over a dark background, or it looks gray on a white page.
-- Built and tried on macOS only, in dark mode.
+- Built on macOS. The theme tint was tried on Windows only. Both in dark mode.
 
 ## Done when
 
 - `herdr-app check` passes for `mods/glass-side`, and there is no `layout.error`.
 - The desktop shows through the sidebar and terminals, and Glass and Terminal transparency change how much.
+- Switching themes changes the tint of the sidebar and terminals.
 - Right-clicking a host opens the popup, and picking an icon or color updates the header and, for the current host, the footer.
 - Hosts without a choice show the server icon, and this computer shows the monitor icon, both in the normal text color.
 - Choices are still there after restarting Herdr.
